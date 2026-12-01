@@ -1,0 +1,113 @@
+const WORKFLOW_STAGES = [
+  {
+    id: 1,
+    step: "STAGE 01",
+    title: "Patient Registration & Intake",
+    summary: "Captures demographic details, appointment records, insurance/ID verification, and chief complaints.",
+    details: "Creates a unique patient profile, validates appointment slots or emergency arrival status, and initializes the electronic visit record."
+  },
+  {
+    id: 2,
+    step: "STAGE 02",
+    title: "Triage & Vitals Assessment",
+    summary: "Records baseline vitals (BP, heart rate, temperature, SpO2) and assigns priority level.",
+    details: "Flags urgent or critical cases for immediate physician attention and routes routine visits to appropriate departments."
+  },
+  {
+    id: 3,
+    step: "STAGE 03",
+    title: "Diagnostics & Lab Orders",
+    summary: "Manages laboratory tests, imaging requests, and diagnostic report turnaround.",
+    details: "Tracks sample collection, test execution, and verified lab/imaging results linked back to the patient chart."
+  },
+  {
+    id: 4,
+    step: "STAGE 04",
+    title: "Clinical Consultation & Care Plan",
+    summary: "Supports diagnosis, prescriptions, procedures, or inpatient admission decisions.",
+    details: "Consolidates clinical observations, test outcomes, medication plans, and care instructions for the patient."
+  },
+  {
+    id: 5,
+    step: "STAGE 05",
+    title: "Billing, Records & Discharge",
+    summary: "Generates itemized billing/claim summaries, discharge notes, and medical record archives.",
+    details: "Finalizes visit documentation, prepares discharge summaries, and logs billing status cleanly."
+  },
+  {
+    id: 6,
+    step: "STAGE 06",
+    title: "Follow-Up & Care Continuity",
+    summary: "Schedules follow-up visits, medication reminders, and post-care feedback tracking.",
+    details: "Helps ensure ongoing adherence and timely check-ins after outpatient or inpatient care."
+  }
+];
+
+let activeIndex = 0;
+
+function renderWorkflow() {
+  const grid = document.getElementById("workflowGrid");
+  const titleEl = document.getElementById("detailTitle");
+  const descEl = document.getElementById("detailDescription");
+  if (!grid || !titleEl || !descEl) return;
+
+  grid.innerHTML = "";
+
+  WORKFLOW_STAGES.forEach((stage, idx) => {
+    const isActive = idx === activeIndex;
+    const card = document.createElement("article");
+    card.className = card${isActive ? " active" : ""};
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-pressed", String(isActive));
+
+    card.innerHTML = `
+      <div>
+        <div class="step-num">${stage.step}</div>
+        <h2>${stage.title}</h2>
+        <p>${stage.summary}</p>
+      </div>
+      <span class="status-pill">${isActive ? "Active Stage" : "Stage Ready"}</span>
+    `;
+
+    const selectStage = () => {
+      activeIndex = idx;
+      renderWorkflow();
+    };
+
+    card.addEventListener("click", selectStage);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectStage();
+      }
+    });
+
+    grid.appendChild(card);
+  });
+
+  const current = WORKFLOW_STAGES[activeIndex];
+  titleEl.textContent = ${current.step}: ${current.title};
+  descEl.textContent = current.details;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderWorkflow();
+
+  const nextBtn = document.getElementById("nextStageBtn");
+  const resetBtn = document.getElementById("resetStageBtn");
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      activeIndex = (activeIndex + 1) % WORKFLOW_STAGES.length;
+      renderWorkflow();
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      activeIndex = 0;
+      renderWorkflow();
+    });
+  }
+});
